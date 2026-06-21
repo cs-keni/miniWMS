@@ -127,7 +127,49 @@
 ---
 
 ## Phase 3 — Orders + Picking
-*Target: ~4 hours.*
+*Target: ~4 hours. COMPLETE.*
+
+### Domain Entities
+
+- [x] `Order` — Id, OrderNumber, CustomerRef, Status (enum), CreatedAt, UpdatedAt
+- [x] `OrderLine` — Id, OrderId (FK), ItemId (FK), QuantityOrdered, QuantityPicked
+- [x] `PickTicket` — Id, OrderId (FK, unique), Status (enum), AssignedTo, CreatedAt, UpdatedAt
+- [x] `PickTicketLine` — Id, PickTicketId (FK), OrderLineId (FK), ItemId (FK), LocationId (FK), QuantityToPick, QuantityPicked, Status (enum)
+- [x] `OrderStatus` enum — Pending, Allocated, Picking, Picked, Shipped, Cancelled
+- [x] `PickTicketStatus` enum — Open, InProgress, Completed, Cancelled
+- [x] `PickLineStatus` enum — Pending, Picked, Skipped
+
+### DbContext Updates
+
+- [x] Add `DbSet<Order>`, `DbSet<OrderLine>`, `DbSet<PickTicket>`, `DbSet<PickTicketLine>`
+- [x] Unique index on `Order.OrderNumber`
+- [x] Unique index on `PickTicket.OrderId` (1:1 with Order)
+
+### Service Layer
+
+- [x] `IPickingService` interface — `CreateOrderAsync`, `GeneratePickTicketAsync`, `ScanPickAsync`, `CompletePickTicketAsync`
+- [x] `PickingService` implementation — full idempotency + transaction pattern
+  - `CreateOrderAsync`: conflict on duplicate OrderNumber → 409
+  - `GeneratePickTicketAsync`: finds best pickable location per line (most QOH), sets lines to Skipped if no stock
+  - `ScanPickAsync`: validates item+location match, decrements InventoryBalance, creates Pick movement
+  - `CompletePickTicketAsync`: blocks if pending lines remain, advances Order to Picked
+- [x] Register in DI: `AddScoped<IPickingService, PickingService>()`
+
+### API Endpoints
+
+- [x] `OrdersController` — POST /api/orders, GET /api/orders, GET /api/orders/{id}, GET /api/orders/{id}/lines, POST /api/orders/{id}/pick-ticket
+- [x] `PickTicketsController` — GET /api/pick-tickets/{id}, GET /api/pick-tickets/{id}/lines, POST /api/pick-tickets/scan, POST /api/pick-tickets/{id}/complete
+
+### Migration
+
+- [x] `dotnet ef migrations add Phase3OrdersAndPicking` — generated `20260621054700_Phase3OrdersAndPicking`
+- [x] SQL generated to `phase3.sql` — applied to Supabase manually (same pattern as Phase 1)
+
+### Build + Tests
+
+- [x] `dotnet build` — 0 warnings, 0 errors
+- [x] `dotnet test` — 5/5 passed (all Phase 2 tests still green)
+- [x] Commit: "feat: Phase 3 - orders, pick tickets, picking workflow"
 
 ---
 
