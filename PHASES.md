@@ -89,45 +89,40 @@
 
 ### Service Methods
 
-- [ ] `ReceiveAsync(ReceiveRequest)` — receives inventory at a location
-  - Idempotency: `if (await db.InventoryMovements.AnyAsync(m => m.OperationId == req.OperationId)) return 409` (pre-check, not just constraint-catch)
-  - Upsert InventoryBalance (create if not exists, increment if exists)
-  - Set `balance.ConcurrencyToken = Guid.NewGuid()` before every SaveChanges
-  - Create InventoryMovement audit record
-  - Wrap in `await using var tx = await db.Database.BeginTransactionAsync()`
-  - `await tx.CommitAsync()` before return
+- [x] `ReceiveAsync(ReceiveRequest)` — receives inventory at a location
+  - Idempotency pre-check via `AnyAsync` on OperationId BEFORE mutation
+  - Upsert InventoryBalance; set `ConcurrencyToken = Guid.NewGuid()` before SaveChanges
   - Catch `DbUpdateConcurrencyException` → 409 (CONCURRENCY_CONFLICT)
-  - Catch `DbUpdateException when UNIQUE` → 409 (ALREADY_PROCESSED or BALANCE_CONFLICT)
+  - Catch `DbUpdateException` (UNIQUE violation) → 409 (ALREADY_PROCESSED)
+  - `await using var tx = BeginTransactionAsync()`, `CommitAsync()` inside try block
 
-- [ ] `MoveAsync(MoveRequest)` — moves inventory between locations
-  - Same idempotency pre-check pattern
-  - Insufficient inventory → 409 (INSUFFICIENT_INVENTORY)
-  - Decrement source balance, increment destination balance — in that order, both in same transaction
-  - Commit inside try block — NOT in finally, NOT after `using` scope
+- [x] `MoveAsync(MoveRequest)` — moves inventory between locations
+  - Same idempotency pre-check; insufficient inventory → 409 (INSUFFICIENT_INVENTORY)
+  - Decrement source, upsert destination — both in same transaction
 
-- [ ] `AdjustAsync(AdjustRequest)` — positive or negative adjustment
+- [x] `AdjustAsync(AdjustRequest)` — positive or negative delta; guards against negative QOH
 
 ### Endpoints
 
-- [ ] `POST /api/inventory/receive`
-- [ ] `POST /api/inventory/move`
-- [ ] `POST /api/inventory/adjust`
+- [x] `POST /api/inventory/receive`
+- [x] `POST /api/inventory/move`
+- [x] `POST /api/inventory/adjust`
 
 ### Tests (MiniWMS.Tests)
 
-- [ ] `AppStartsClean_NoDiErrors` — boots WebApplicationFactory, accesses `.Server`; surfaces missing DI registrations immediately
-- [ ] `Move_UpdatesBothBalancesAtomically` — POST move; assert source decremented AND destination incremented; assert exactly 1 InventoryMovement row
-- [ ] `MoveAsync_CommitsPersistToDb` — POST move; re-read balances via **fresh DbContext instance**; assert DB state changed (not just in-memory). This catches missing `CommitAsync`.
-- [ ] `ReceiveAsync_DuplicateOperationId_CreatesExactlyOneMovement` — POST receive twice with same OperationId → second returns 409; assert exactly 1 InventoryMovement in DB
-- [ ] `GetByItem_ReturnsBalancesForCorrectDimension` — seed two items; GET /api/inventory/items/{item1Id}/balances → assert only item1 balances returned
-- [ ] `[OPTIONAL — CUT FIRST]` Concurrent race test: two simultaneous ReceiveAsync on same item+location → assert one 200, one 409
+- [x] `AppStartsClean_NoDiErrors` — boots WebApplicationFactory, accesses `.Server`
+- [x] `Move_UpdatesBothBalancesAtomically` — source -40, dest +40, 1 InventoryMovement
+- [x] `MoveAsync_CommitsPersistToDb` — fresh DbContext scope proves persistence
+- [x] `ReceiveAsync_DuplicateOperationId_CreatesExactlyOneMovement` — second call returns 409, exactly 1 movement row
+- [x] `GetByItem_ReturnsBalancesForCorrectDimension` — only item1 balances returned for item1 query
+- [ ] `[SKIPPED]` Concurrent race test
 
 ### Docs
 
 - [ ] Update `docs/INTERVIEW_NOTES.md` — Phase 2 entry (15 min max)
-- [ ] `dotnet build` — green
-- [ ] `dotnet test` — all 5 tests green
-- [ ] Commit: "feat: Phase 2 - inventory receive/move/adjust, idempotency, tests"
+- [x] `dotnet build` — 0 warnings, 0 errors
+- [x] `dotnet test` — 6/6 passed
+- [x] Commit: "feat: Phase 2 - inventory receive/move/adjust, idempotency, tests"
 
 ---
 

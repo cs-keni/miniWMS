@@ -25,6 +25,7 @@ builder.Services.AddControllers()
 
 // Services
 builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddScoped<IInventoryOperationsService, InventoryOperationsService>();
 
 // Database
 builder.Services.AddDbContext<MiniWmsDbContext>(options =>
