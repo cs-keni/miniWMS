@@ -14,11 +14,6 @@ public class InventoryOperationsService : IInventoryOperationsService
 
     public async Task<OperationResult> ReceiveAsync(ReceiveRequest req)
     {
-        // Idempotency: pre-check BEFORE any mutation
-        if (await _db.InventoryMovements.AnyAsync(m => m.OperationId == req.OperationId))
-            return new OperationResult(false, 409, ApiErrors.Conflict("ALREADY_PROCESSED",
-                $"Operation '{req.OperationId}' has already been processed."));
-
         await using var tx = await _db.Database.BeginTransactionAsync();
         try
         {
