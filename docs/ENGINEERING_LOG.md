@@ -22,6 +22,18 @@ Phase 3 completes the warehouse operations loop: receive inventory → create or
 
 ---
 
+### Phase 4 — Bug branches
+
+Created 6 practice branches from main, each with exactly one planted bug:
+- `practice/alpha` — interface method renamed, impl/controller not updated (compile error)
+- `practice/beta` — ILocationValidator added to constructor, DI registration omitted (startup crash)
+- `practice/gamma` — source/dest `+=`/`-=` swapped in MoveAsync (silent logic inversion)
+- `practice/epsilon` — OperationId AnyAsync pre-check removed from ReceiveAsync (idempotency broken in InMemory)
+- `practice/zeta` — `b.ItemId` changed to `b.LocationId` in GetByItemAsync (wrong filter dimension)
+- `practice/eta` — `await tx.CommitAsync()` removed from MoveAsync (silent rollback, returns 200 but nothing persists)
+
+Created `docs/debugging-practice/BUG_SCENARIOS.md` (sealed) and `docs/debugging-practice/TRACES.md` for cold-trace drill.
+
 ## 2026-06-20
 
 ### Phases 0, 1, 2 complete

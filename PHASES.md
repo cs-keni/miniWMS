@@ -178,9 +178,10 @@
 
 ### Setup (Claude Code creates the branches)
 
-- [ ] Instruct Claude Code to create 6 branches from `main` using the bug specs in the CEO plan
-- [ ] Confirm: `practice/alpha`, `practice/beta`, `practice/gamma`, `practice/epsilon`, `practice/zeta`, `practice/eta`
-- [ ] Claude Code creates `docs/debugging-practice/BUG_SCENARIOS.md` (sealed — do NOT open until after each cold-read)
+- [x] Instruct Claude Code to create 6 branches from `main` using the bug specs in the CEO plan
+- [x] Confirm: `practice/alpha`, `practice/beta`, `practice/gamma`, `practice/epsilon`, `practice/zeta`, `practice/eta`
+- [x] Claude Code creates `docs/debugging-practice/BUG_SCENARIOS.md` (sealed — do NOT open until after each cold-read)
+- [x] Claude Code creates `docs/debugging-practice/TRACES.md` for cold-trace drill
 
 ### Cold-Read Sessions (6 total)
 

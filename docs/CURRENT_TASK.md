@@ -1,28 +1,31 @@
 # Current Task
 
 **Updated:** 2026-06-21
-**Status:** Waiting on user
+**Status:** Phase 4 ready — cold-read sessions
 
-## Active: Apply Phase 3 migration to Supabase
+## Active: Bug Debugging Practice
 
-Phase 3 code is complete and building. Migration SQL is in `phase3.sql` at the project root.
+All 6 practice branches are live on remote. `BUG_SCENARIOS.md` is sealed.
 
-**Action needed from Kenny:**
-1. Open Supabase SQL Editor
-2. Paste contents of `phase3.sql` and run
-3. Confirm success
-4. Delete `phase3.sql` from the project root
+**Cold-read rules:**
+1. Close all IDE tabs before starting each branch
+2. Navigate using ONLY: `dotnet build` output, `grep`, file tree — no IntelliSense
+3. Start stopwatch when you open the branch; stop when fix confirmed + regression test added
+4. Log: `[branch] | hypothesis: Xm | fix confirmed: Ym | regression test: Zm`
+5. THEN open `docs/debugging-practice/BUG_SCENARIOS.md` to compare
 
-After that: commit Phase 3 and move to Phase 4 (bug branches).
+**Session order (recommended):**
+1. Do cold-trace drill first (Trace 01 in `TRACES.md`) — target < 60s
+2. `practice/alpha` — compile error, target ≤ 4 min
+3. `practice/beta` — DI startup, target ≤ 4 min
+4. `practice/gamma` — logic swap, target ≤ 8 min
+5. `practice/epsilon` — missing idempotency, target ≤ 8 min
+6. `practice/zeta` — wrong filter, target ≤ 8 min
+7. `practice/eta` — silent rollback (hardest), target ≤ 15 min
 
-## Up next: Phase 4 — Bug Debugging Practice
+## Up next: Phase 5 — Polish
 
-Create 6 practice branches from main with planted bugs:
-- `practice/alpha` — wrong status code (404 vs 409)
-- `practice/beta` — missing DI registration
-- `practice/gamma` — off-by-one in quantity check
-- `practice/epsilon` — wrong movement type recorded
-- `practice/zeta` — missing SaveChanges call
-- `practice/eta` — missing CommitAsync (silent rollback)
-
-Then create `docs/debugging-practice/BUG_SCENARIOS.md` (sealed).
+- `docs/INTERVIEW_NOTES.md` — 10-15 Q&A with file:line references
+- `docs/demo.http` — 8-10 requests: receive → move → query → pick workflow
+- Final `dotnet build` + `dotnet test` green check
+- README complete
