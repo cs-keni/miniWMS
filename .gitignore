@@ -1,0 +1,38 @@
+## .NET
+bin/
+obj/
+*.user
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+## Build/publish outputs
+[Pp]ublish/
+[Rr]elease/
+[Dd]ebug/
+
+## IDE
+.vs/
+.vscode/
+*.suo
+*.userprefs
+*.DotSettings.user
+
+## Secrets — never commit
+appsettings.Local.json
+**/secrets.json
+.env
+.env.local
+
+## Logs
+*.log
+logs/
+
+## NuGet
+*.nupkg
+.nuget/
+
+## OS
+.DS_Store
+Thumbs.db
