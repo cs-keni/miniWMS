@@ -1,0 +1,39 @@
+# Engineering Log
+
+## 2026-06-21
+
+### Phase 3 — Orders + Picking
+
+**What changed:**
+- Added 4 domain entities: `Order`, `OrderLine`, `PickTicket`, `PickTicketLine` with status enums
+- Added `IPickingService` + `PickingService` implementing full order-to-pick workflow
+- Added `OrdersController` (5 endpoints) and `PickTicketsController` (4 endpoints)
+- Updated `MiniWmsDbContext` with 4 new DbSets and unique indexes
+- Registered `IPickingService` in DI in `Program.cs`
+- Generated EF migration `20260621054700_Phase3OrdersAndPicking`
+- Applied migration to Supabase via `phase3.sql` (manual SQL editor — WSL2 IPv6 constraint)
+
+**Why:**
+Phase 3 completes the warehouse operations loop: receive inventory → create order → generate pick ticket → scan-confirm picks → complete ticket. This is the core WMS differentiator that shows business domain understanding in the interview.
+
+**Tests:** 5/5 passing (Phase 2 regression tests all green)
+
+**Commit:** (pending — see next entry after apply)
+
+---
+
+## 2026-06-20
+
+### Phases 0, 1, 2 complete
+
+- Phase 0: 4-project clean architecture scaffold, Supabase Postgres, JWT auth, CORS, Swagger
+- Phase 1: Item/Warehouse/Location/InventoryBalance/InventoryMovement entities, CRUD endpoints, seed data
+- Phase 2: InventoryOperationsService (receive/move/adjust), idempotency pattern, optimistic concurrency, 5 integration tests
+- Migration `20260621052707_InitialCreate` applied to Supabase via SQL editor (IPv6 WSL2 workaround)
+
+**Key decisions:**
+- Pattern D: DbContext injected directly into services (no repository layer)
+- FK-only entities: no navigation properties (circular reference risk)
+- UseSnakeCaseNamingConvention: required for Supabase Realtime WAL matching
+- InMemory provider for tests with TransactionIgnoredWarning suppressed
+- Unique DB name per TestWebAppFactory instance for test isolation

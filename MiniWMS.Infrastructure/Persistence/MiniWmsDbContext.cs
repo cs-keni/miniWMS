@@ -12,6 +12,10 @@ public class MiniWmsDbContext : DbContext
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<InventoryBalance> InventoryBalances => Set<InventoryBalance>();
     public DbSet<InventoryMovement> InventoryMovements => Set<InventoryMovement>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderLine> OrderLines => Set<OrderLine>();
+    public DbSet<PickTicket> PickTickets => Set<PickTicket>();
+    public DbSet<PickTicketLine> PickTicketLines => Set<PickTicketLine>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -36,5 +40,13 @@ public class MiniWmsDbContext : DbContext
         // InventoryMovement: idempotency key must be unique
         modelBuilder.Entity<InventoryMovement>()
             .HasIndex(m => m.OperationId).IsUnique();
+
+        // Order: unique order number
+        modelBuilder.Entity<Order>()
+            .HasIndex(o => o.OrderNumber).IsUnique();
+
+        // PickTicket: one pick ticket per order (1:1 in this model)
+        modelBuilder.Entity<PickTicket>()
+            .HasIndex(pt => pt.OrderId).IsUnique();
     }
 }
