@@ -93,8 +93,8 @@ public class InventoryOperationsService : IInventoryOperationsService
                 return new OperationResult(false, 409, ApiErrors.Conflict("INSUFFICIENT_INVENTORY",
                     $"Insufficient inventory at source location. Available: {source?.QuantityOnHand ?? 0}, requested: {req.Quantity}."));
 
-            // Decrement source first
-            source.QuantityOnHand -= req.Quantity;
+            // Increment source
+            source.QuantityOnHand += req.Quantity;
             source.ConcurrencyToken = Guid.NewGuid();
 
             // Upsert destination
@@ -116,7 +116,7 @@ public class InventoryOperationsService : IInventoryOperationsService
             }
             else
             {
-                dest.QuantityOnHand += req.Quantity;
+                dest.QuantityOnHand -= req.Quantity;
                 dest.ConcurrencyToken = Guid.NewGuid();
             }
 
