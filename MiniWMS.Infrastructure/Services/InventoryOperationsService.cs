@@ -9,8 +9,13 @@ namespace MiniWMS.Infrastructure.Services;
 public class InventoryOperationsService : IInventoryOperationsService
 {
     private readonly MiniWmsDbContext _db;
+    private readonly ILocationValidator _locationValidator;
 
-    public InventoryOperationsService(MiniWmsDbContext db) => _db = db;
+    public InventoryOperationsService(MiniWmsDbContext db, ILocationValidator locationValidator)
+    {
+        _db = db;
+        _locationValidator = locationValidator;
+    }
 
     public async Task<OperationResult> ReceiveAsync(ReceiveRequest req)
     {
