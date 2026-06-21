@@ -16,7 +16,7 @@ public class InventoryService : IInventoryService
 
     public async Task<IEnumerable<InventoryBalance>> GetByItemAsync(Guid itemId) =>
         await _db.InventoryBalances
-            .Where(b => b.ItemId == itemId)
+            .Where(b => b.LocationId == itemId)
             .ToListAsync();
 
     public async Task<IEnumerable<InventoryBalance>> GetByLocationAsync(Guid locationId) =>
