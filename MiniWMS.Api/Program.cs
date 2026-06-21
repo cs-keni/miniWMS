@@ -1,5 +1,9 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MiniWMS.Application.Interfaces;
+using MiniWMS.Infrastructure.Persistence;
+using MiniWMS.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +22,14 @@ builder.Services.AddControllers()
                     .ToArray()
             });
     });
+
+// Services
+builder.Services.AddScoped<IInventoryService, InventoryService>();
+
+// Database
+builder.Services.AddDbContext<MiniWmsDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+           .UseSnakeCaseNamingConvention());
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
@@ -77,6 +89,14 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+
+// Seed dev data on startup when DB is empty
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<MiniWmsDbContext>();
+    await SeedData.SeedAsync(db);
+}
 
 app.Run();
 

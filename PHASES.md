@@ -10,29 +10,26 @@
 ## Phase 0 — Repo Setup
 *Target: ~2 hours. Complete before end of Day 1.*
 
-- [ ] `git init` in `/mnt/c/dev/miniWMS`
-- [ ] `dotnet new sln -n MiniWMS`
-- [ ] `dotnet new webapi -n MiniWMS.Api --no-openapi` (then add Swashbuckle manually for control)
-- [ ] `dotnet new classlib -n MiniWMS.Application`
-- [ ] `dotnet new classlib -n MiniWMS.Domain`
-- [ ] `dotnet new classlib -n MiniWMS.Infrastructure`
-- [ ] `dotnet new xunit -n MiniWMS.Tests`
-- [ ] Add all projects to solution (`dotnet sln add`)
-- [ ] Add project references (Api→Application→Domain; Infrastructure→Domain+Application; Api→Infrastructure; Tests→all)
-- [ ] Add NuGet packages: EF Core, Npgsql.EntityFrameworkCore.PostgreSQL (not SQLite — see note), EF Core Design, Microsoft.AspNetCore.Mvc.Testing, EFCore.NamingConventions, Microsoft.AspNetCore.Authentication.JwtBearer
-- [ ] `dotnet tool install -g dotnet-ef` (once, global)
-- [ ] Add `*.db` to `.gitignore`
-- [ ] Create `Application/ApiErrors.cs` static error factory:
-  - `ApiErrors.Conflict(code, msg)` → `{ error, code, details: [] }`
-  - `ApiErrors.NotFound(code, msg)` → `{ error, code, details: [] }`
-  - `ApiErrors.Validation(code, msg, details[])` → `{ error, code, details }`
-- [ ] In `Program.cs`: configure `InvalidModelStateResponseFactory` → 422
-- [ ] Add `GET /health` endpoint returning `{ status: "ok" }`
-- [ ] Add Swagger (`builder.Services.AddEndpointsApiExplorer()`, `AddSwaggerGen()`)
-- [ ] `dotnet build` — must be green
-- [ ] `dotnet test` — must be green (empty test passes)
+- [x] `git init` in `/mnt/c/dev/miniWMS`
+- [x] `dotnet new sln -n MiniWMS`
+- [x] `dotnet new webapi -n MiniWMS.Api --no-openapi`
+- [x] `dotnet new classlib -n MiniWMS.Application`
+- [x] `dotnet new classlib -n MiniWMS.Domain`
+- [x] `dotnet new classlib -n MiniWMS.Infrastructure`
+- [x] `dotnet new xunit -n MiniWMS.Tests`
+- [x] Add all projects to solution (`dotnet sln add`)
+- [x] Add project references (Api→Application→Domain; Infrastructure→Domain+Application; Api→Infrastructure; Tests→all)
+- [x] Add NuGet packages: Npgsql 8.0.11, EFCore.NamingConventions 8.0.3, EFCore.Design 8.0.16, Mvc.Testing 8.0.16, JwtBearer 8.0.16, Swashbuckle 6.9.0
+- [x] `dotnet tool install -g dotnet-ef` (8.0.28)
+- [x] Add `*.db` to `.gitignore`
+- [x] Create `Application/ApiErrors.cs` (Conflict/NotFound/Validation)
+- [x] In `Program.cs`: `InvalidModelStateResponseFactory` → 422
+- [x] Add `GET /health` endpoint returning `{ status: "ok" }`
+- [x] Add Swagger with Bearer security definition
+- [x] `dotnet build` — 0 warnings, 0 errors
+- [x] `dotnet test` — 1/1 passed
 - [ ] Add README skeleton (2 paragraphs — what it is, why built)
-- [ ] First commit: "chore: scaffold 4-project solution"
+- [x] First commit: "chore: scaffold 4-project solution" (039501d)
 
 ---
 
@@ -41,60 +38,49 @@
 
 ### Entities (Domain layer, FK-only — no navigation properties)
 
-- [ ] `Item` — Id, Sku, Name, Barcode, IsActive, CreatedAt, UpdatedAt; `[MaxLength(255)]` on all strings
-- [ ] `Warehouse` — Id, Code, Name, CreatedAt, UpdatedAt; `[MaxLength(255)]` on strings
-- [ ] `Location` — Id, WarehouseId (FK only), Code, Zone, Aisle, Shelf, Bin, IsPickable, CreatedAt, UpdatedAt; `[MaxLength(255)]` on strings
-- [ ] `InventoryBalance` — Id, ItemId (FK only), LocationId (FK only), QuantityOnHand, QuantityReserved (always 0 in Phases 0-4 — not a bug), ConcurrencyToken (Guid); `[MaxLength(255)]` on any strings
-- [ ] `InventoryMovement` — Id, OperationId, ItemId (FK), FromLocationId (FK, nullable), ToLocationId (FK, nullable), Quantity, MovementType (enum), Reason, CreatedAt, CreatedBy, Notes; `[MaxLength(255)]` on strings
-- [ ] `MovementType` enum — Receive, Move, Adjust, Pick, Pack, Ship, CycleCountCorrection
+- [x] `Item` — Id, Sku, Name, Barcode, IsActive, CreatedAt, UpdatedAt; `[MaxLength(255)]` on all strings
+- [x] `Warehouse` — Id, Code, Name, CreatedAt, UpdatedAt; `[MaxLength(255)]` on strings
+- [x] `Location` — Id, WarehouseId (FK only), Code, Zone, Aisle, Shelf, Bin, IsPickable, CreatedAt, UpdatedAt; `[MaxLength(255)]` on strings
+- [x] `InventoryBalance` — Id, ItemId (FK only), LocationId (FK only), QuantityOnHand, QuantityReserved (always 0 in Phases 0-4 — not a bug), ConcurrencyToken (Guid)
+- [x] `InventoryMovement` — Id, OperationId, ItemId (FK), FromLocationId (FK, nullable), ToLocationId (FK, nullable), Quantity, MovementType (enum), Reason, CreatedAt, CreatedBy, Notes; `[MaxLength(255)]` on strings
+- [x] `MovementType` enum — Receive, Move, Adjust, Pick, Pack, Ship, CycleCountCorrection
 
 ### DbContext (Infrastructure layer)
 
-- [ ] `MiniWmsDbContext` : `DbContext`
-- [ ] `DbSet<Item>`, `DbSet<Warehouse>`, `DbSet<Location>`, `DbSet<InventoryBalance>`, `DbSet<InventoryMovement>`
-- [ ] In `OnModelCreating`:
-  - `HasIndex(b => new { b.ItemId, b.LocationId }).IsUnique()` on `InventoryBalance`
-  - `HasIndex(m => m.OperationId).IsUnique()` on `InventoryMovement`
-  - `Property(x => x.ConcurrencyToken).IsConcurrencyToken()` on `InventoryBalance`
-  - `HasIndex(i => i.Sku).IsUnique()` on `Item`
-  - `HasIndex(w => w.Code).IsUnique()` on `Warehouse`
-- [ ] Add connection string to `appsettings.json`: Supabase Postgres connection string (NOT SQLite — frontend Realtime requires Postgres WAL)
-- [ ] Register `MiniWmsDbContext` in `Program.cs` with `UseNpgsql` + call `UseSnakeCaseNamingConvention()` in `OnModelCreating` (required for Supabase Realtime subscription matching)
-- [ ] Add Supabase JWT validation in `Program.cs` (`AddAuthentication().AddJwtBearer(...)` with Supabase authority + "authenticated" audience)
-- [ ] Run `dotnet ef migrations add InitialCreate --project MiniWMS.Infrastructure --startup-project MiniWMS.Api`
-- [ ] Run `dotnet ef database update --project MiniWMS.Infrastructure --startup-project MiniWMS.Api`
+- [x] `MiniWmsDbContext` : `DbContext`
+- [x] `DbSet<Item>`, `DbSet<Warehouse>`, `DbSet<Location>`, `DbSet<InventoryBalance>`, `DbSet<InventoryMovement>`
+- [x] In `OnModelCreating`: all unique indexes + ConcurrencyToken + Barcode unique
+- [x] Connection string in `appsettings.json`: Supabase Postgres placeholder
+- [x] Register `MiniWmsDbContext` in `Program.cs` with `UseNpgsql` + `UseSnakeCaseNamingConvention()`
+- [x] Supabase JWT validation in `Program.cs`
+- [ ] Run `dotnet ef migrations add InitialCreate --project MiniWMS.Infrastructure --startup-project MiniWMS.Api` *(needs live DB)*
+- [ ] Run `dotnet ef database update --project MiniWMS.Infrastructure --startup-project MiniWMS.Api` *(needs live DB)*
 
 ### Service Layer (Application layer, Pattern D — DbContext direct)
 
-- [ ] `IInventoryService` interface with: `GetByItemAsync`, `GetByLocationAsync`
-- [ ] `InventoryService(MiniWmsDbContext db)` implementation (no repository abstraction)
-- [ ] Register in DI: `builder.Services.AddScoped<IInventoryService, InventoryService>()`
+- [x] `IInventoryService` interface with: `GetByItemAsync`, `GetByLocationAsync`
+- [x] `InventoryService(MiniWmsDbContext db)` implementation (no repository abstraction)
+- [x] Register in DI: `builder.Services.AddScoped<IInventoryService, InventoryService>()`
 
 ### API Endpoints (Api layer)
 
-- [ ] `ItemsController` — POST /api/items, GET /api/items, GET /api/items/{id}, GET /api/items/by-sku/{sku}
-- [ ] `WarehousesController` — POST /api/warehouses, GET /api/warehouses
-- [ ] `LocationsController` — POST /api/locations, GET /api/locations, GET /api/warehouses/{warehouseId}/locations
-- [ ] `InventoryController` — GET /api/inventory/items/{itemId}/balances, GET /api/inventory/locations/{locationId}/balances
+- [x] `ItemsController` — POST /api/items, GET /api/items, GET /api/items/{id}, GET /api/items/by-sku/{sku}, GET /api/items/by-barcode/{barcode}
+- [x] `WarehousesController` — POST /api/warehouses, GET /api/warehouses
+- [x] `LocationsController` — POST /api/locations, GET /api/locations, GET /api/warehouses/{warehouseId}/locations
+- [x] `InventoryController` — GET /api/inventory/items/{itemId}/balances, GET /api/inventory/locations/{locationId}/balances
 
 ### Seed Data
 
-- [ ] `SeedData.cs` in Infrastructure: 3 items, 2 warehouses, 2 locations, ~20 inventory balance records
-- [ ] Wire into `Program.cs` (dev mode + empty DB only)
-- [ ] Verify seed runs: `dotnet run` → seed logs IDs → update `docs/demo.http` with real IDs
+- [x] `SeedData.cs` in Infrastructure: 3 items (SKU-WIDGET-A/B, SKU-GADGET-X), 2 warehouses (WH-EAST/WEST), 3 locations, 6 inventory balance records; deterministic GUIDs for demo.http
+- [x] Wire into `Program.cs` (dev mode + empty DB only)
+- [ ] Verify seed runs: `dotnet run` → seed logs IDs → update `docs/demo.http` with real IDs *(after DB connected)*
 
 ### INTERVIEW_NOTES.md
 
-- [ ] Start `docs/INTERVIEW_NOTES.md` — fill Phase 1 section (15 min max):
-  ```
-  ## Phase 1
-  Entities touched: InventoryBalance — ItemId + LocationId unique; QuantityReserved always 0
-  Q: Why FK-only entities? A: No circular reference risk; controllers serialize entities directly
-  Gotcha: EF Core has no [Unique] attribute — must use HasIndex().IsUnique() in OnModelCreating
-  ```
-- [ ] `dotnet build` — green
-- [ ] `dotnet test` — green
-- [ ] Commit: "feat: Phase 1 - core domain, migrations, CRUD endpoints"
+- [ ] Start `docs/INTERVIEW_NOTES.md` — fill Phase 1 section (15 min max)
+- [x] `dotnet build` — 0 warnings, 0 errors
+- [x] `dotnet test` — 1/1 passed
+- [x] Commit: "feat: Phase 1 - core domain, migrations, CRUD endpoints"
 
 ---
 
