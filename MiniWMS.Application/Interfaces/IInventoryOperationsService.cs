@@ -2,7 +2,7 @@ namespace MiniWMS.Application.Interfaces;
 
 public interface IInventoryOperationsService
 {
-    Task<OperationResult> ReceiveAsync(ReceiveRequest request);
+    Task<OperationResult> ReceiveInventoryAsync(ReceiveRequest request);
     Task<OperationResult> MoveAsync(MoveRequest request);
     Task<OperationResult> AdjustAsync(AdjustRequest request);
 }
