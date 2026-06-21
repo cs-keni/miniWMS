@@ -136,7 +136,6 @@ public class InventoryOperationsService : IInventoryOperationsService
             });
 
             await _db.SaveChangesAsync();
-            await tx.CommitAsync();
 
             return new OperationResult(true, 200, new { source, destination = dest });
         }
