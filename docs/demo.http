@@ -1,0 +1,151 @@
+# MiniWMS — Golden Path Demo
+# Works with VS Code REST Client or JetBrains HTTP Client
+# Run `dotnet run --project MiniWMS.Api` first (seeds data automatically in dev mode)
+#
+# Seed data IDs (deterministic — same every fresh DB):
+#   Widget-A  = 33333333-0000-0000-0000-000000000001
+#   Widget-B  = 33333333-0000-0000-0000-000000000002
+#   Gadget-X  = 33333333-0000-0000-0000-000000000003
+#   Loc A-01-01 (WH-EAST, pickable) = 22222222-0000-0000-0000-000000000001
+#   Loc A-01-02 (WH-EAST, pickable) = 22222222-0000-0000-0000-000000000002
+#   Loc B-02-01 (WH-WEST, pickable) = 22222222-0000-0000-0000-000000000003
+#   WH-EAST = 11111111-0000-0000-0000-000000000001
+#   WH-WEST = 11111111-0000-0000-0000-000000000002
+
+@base = http://localhost:5000
+
+###
+# 1. Health check
+GET {{base}}/health
+
+###
+# 2. List all items (confirm seed data loaded)
+GET {{base}}/api/items
+
+###
+# 3. Check Widget-A inventory — starts at 50 @ A-01-01, 25 @ A-01-02
+GET {{base}}/api/inventory/items/33333333-0000-0000-0000-000000000001/balances
+
+###
+# 4. Receive 30 more Widget-A at A-01-01
+#    OperationId is client-generated UUID — change for each unique receive
+POST {{base}}/api/inventory/receive
+Content-Type: application/json
+
+{
+  "operationId": "aaaaaaaa-0000-0000-0000-000000000001",
+  "itemId": "33333333-0000-0000-0000-000000000001",
+  "toLocationId": "22222222-0000-0000-0000-000000000001",
+  "quantity": 30,
+  "reason": "Purchase order PO-2026-001",
+  "createdBy": "demo"
+}
+
+###
+# 5. Verify receive: A-01-01 should now show 80 (was 50 + 30)
+GET {{base}}/api/inventory/items/33333333-0000-0000-0000-000000000001/balances
+
+###
+# 6. Move 20 Widget-A from A-01-01 to B-02-01 (cross-warehouse rebalance)
+POST {{base}}/api/inventory/move
+Content-Type: application/json
+
+{
+  "operationId": "bbbbbbbb-0000-0000-0000-000000000001",
+  "itemId": "33333333-0000-0000-0000-000000000001",
+  "fromLocationId": "22222222-0000-0000-0000-000000000001",
+  "toLocationId": "22222222-0000-0000-0000-000000000003",
+  "quantity": 20,
+  "reason": "Stock rebalance to WH-WEST",
+  "createdBy": "demo"
+}
+
+###
+# 7. Verify move: A-01-01 → 60, B-02-01 → 20 (new balance)
+GET {{base}}/api/inventory/items/33333333-0000-0000-0000-000000000001/balances
+
+###
+# 8. Create order for 5x Widget-A + 10x Widget-B
+#    GeneratePickTicket will auto-select best location per line
+POST {{base}}/api/orders
+Content-Type: application/json
+
+{
+  "orderNumber": "ORD-2026-001",
+  "customerRef": "CUST-ACME",
+  "lines": [
+    {
+      "itemId": "33333333-0000-0000-0000-000000000001",
+      "quantity": 5
+    },
+    {
+      "itemId": "33333333-0000-0000-0000-000000000002",
+      "quantity": 10
+    }
+  ]
+}
+
+###
+# 9. List orders to confirm
+GET {{base}}/api/orders
+
+###
+# 10. Generate pick ticket for ORD-2026-001
+#     Copy the order `id` from response above and paste below
+#     System selects A-01-01 for Widget-A (60 QOH) and A-01-01 for Widget-B (100 QOH)
+POST {{base}}/api/orders/PASTE-ORDER-ID-HERE/pick-ticket
+
+###
+# 11. View pick ticket lines — note the pick_ticket_line IDs and assigned locationIds
+#     Copy the pick ticket `id` from step 10 response
+GET {{base}}/api/pick-tickets/PASTE-TICKET-ID-HERE/lines
+
+###
+# 12. Scan pick — Widget-A (confirm item + location, record 5 picked)
+#     Copy pickTicketLineId for the Widget-A line from step 11
+POST {{base}}/api/pick-tickets/scan
+Content-Type: application/json
+
+{
+  "operationId": "cccccccc-0000-0000-0000-000000000001",
+  "pickTicketLineId": "PASTE-WIDGET-A-LINE-ID-HERE",
+  "itemId": "33333333-0000-0000-0000-000000000001",
+  "locationId": "22222222-0000-0000-0000-000000000001",
+  "quantityPicked": 5
+}
+
+###
+# 13. Scan pick — Widget-B
+POST {{base}}/api/pick-tickets/scan
+Content-Type: application/json
+
+{
+  "operationId": "cccccccc-0000-0000-0000-000000000002",
+  "pickTicketLineId": "PASTE-WIDGET-B-LINE-ID-HERE",
+  "itemId": "33333333-0000-0000-0000-000000000002",
+  "locationId": "22222222-0000-0000-0000-000000000001",
+  "quantityPicked": 10
+}
+
+###
+# 14. Complete pick ticket — advances ticket to Completed, order to Picked
+POST {{base}}/api/pick-tickets/PASTE-TICKET-ID-HERE/complete
+
+###
+# 15. Verify audit trail — Widget-A movements (Receive + Move + Pick all logged)
+#     (no dedicated movements endpoint yet — check Supabase table or add GET /api/inventory/movements)
+GET {{base}}/api/inventory/items/33333333-0000-0000-0000-000000000001/balances
+
+###
+# 16. Idempotency demo — resend the receive from step 4 with same OperationId → 409
+POST {{base}}/api/inventory/receive
+Content-Type: application/json
+
+{
+  "operationId": "aaaaaaaa-0000-0000-0000-000000000001",
+  "itemId": "33333333-0000-0000-0000-000000000001",
+  "toLocationId": "22222222-0000-0000-0000-000000000001",
+  "quantity": 30,
+  "reason": "Duplicate — should return 409 ALREADY_PROCESSED",
+  "createdBy": "demo"
+}

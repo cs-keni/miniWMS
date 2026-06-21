@@ -1,31 +1,21 @@
 # Current Task
 
 **Updated:** 2026-06-21
-**Status:** Phase 4 ready — cold-read sessions
+**Status:** Phase 5 complete — interview on June 24
 
-## Active: Bug Debugging Practice
+## All phases complete
 
-All 6 practice branches are live on remote. `BUG_SCENARIOS.md` is sealed.
+- Phase 0: Scaffold, health, Swagger, JWT, CORS, seed data
+- Phase 1: Entities, CRUD endpoints
+- Phase 2: Inventory ops, idempotency, concurrency, 5 tests
+- Phase 3: Orders, pick tickets, picking workflow
+- Phase 4: 6 bug practice branches + BUG_SCENARIOS.md
+- Phase 5: INTERVIEW_NOTES.md, demo.http, README
 
-**Cold-read rules:**
-1. Close all IDE tabs before starting each branch
-2. Navigate using ONLY: `dotnet build` output, `grep`, file tree — no IntelliSense
-3. Start stopwatch when you open the branch; stop when fix confirmed + regression test added
-4. Log: `[branch] | hypothesis: Xm | fix confirmed: Ym | regression test: Zm`
-5. THEN open `docs/debugging-practice/BUG_SCENARIOS.md` to compare
+## Before the interview (June 24)
 
-**Session order (recommended):**
-1. Do cold-trace drill first (Trace 01 in `TRACES.md`) — target < 60s
-2. `practice/alpha` — compile error, target ≤ 4 min
-3. `practice/beta` — DI startup, target ≤ 4 min
-4. `practice/gamma` — logic swap, target ≤ 8 min
-5. `practice/epsilon` — missing idempotency, target ≤ 8 min
-6. `practice/zeta` — wrong filter, target ≤ 8 min
-7. `practice/eta` — silent rollback (hardest), target ≤ 15 min
-
-## Up next: Phase 5 — Polish
-
-- `docs/INTERVIEW_NOTES.md` — 10-15 Q&A with file:line references
-- `docs/demo.http` — 8-10 requests: receive → move → query → pick workflow
-- Final `dotnet build` + `dotnet test` green check
-- README complete
+1. Do cold-trace drill (`docs/debugging-practice/TRACES.md`) — target < 60s
+2. Cold-read all 6 practice branches — do NOT open BUG_SCENARIOS.md until after each
+3. Review `docs/INTERVIEW_NOTES.md` — especially idempotency, ConcurrencyToken, transaction pattern, clean architecture talking points
+4. Run `dotnet run --project MiniWMS.Api` and walk through `docs/demo.http` once
+5. Final `dotnet test` — confirm all green

@@ -220,14 +220,14 @@ Phase 4 complete when:
 *Target: ~2 hours on Day 4 (day of interview is June 24 — Day 4 after June 20).*
 
 - [ ] `[OPTIONAL — CUT FIRST IF TIME]` Serilog JSON console sink + X-Request-Id middleware
-- [ ] Finalize `docs/INTERVIEW_NOTES.md` — fill any missing Q&A entries
-- [ ] Write `docs/demo.http` — 8-10 requests: receive → query → move → query → verify audit trail
-- [ ] Verify seed data IDs match `demo.http` hardcoded IDs
+- [x] Finalize `docs/INTERVIEW_NOTES.md` — 15 Q&A entries with file:line references
+- [x] Write `docs/demo.http` — 16 requests: receive → move → order → pick → idempotency demo
+- [x] Verify seed data IDs match `demo.http` hardcoded IDs (deterministic GUIDs in SeedData.cs)
 - [x] PostgreSQL (Supabase) is used from Phase 0 — no swap needed here
 - [ ] GitHub Actions CI (`dotnet build + test`) — optional
 - [ ] Final `dotnet build` — green
 - [ ] Final `dotnet test` — all green
-- [ ] README complete (architecture diagram, how to run, example API calls)
+- [x] README complete (architecture diagram, how to run, example API calls)
 
 ---
 

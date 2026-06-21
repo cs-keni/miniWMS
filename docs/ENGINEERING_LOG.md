@@ -22,6 +22,12 @@ Phase 3 completes the warehouse operations loop: receive inventory → create or
 
 ---
 
+### Phase 5 — Polish
+
+- `docs/INTERVIEW_NOTES.md` — 15 Q&A with file:line references covering architecture, EF Core patterns, idempotency, concurrency, picking, API design, testing, event sourcing
+- `docs/demo.http` — 16-step golden path: health → receive → move → order → pick ticket → scan × 2 → complete → idempotency 409 demo
+- `README.md` — architecture diagram, endpoints table, how to run, test coverage, config
+
 ### Phase 4 — Bug branches
 
 Created 6 practice branches from main, each with exactly one planted bug:
